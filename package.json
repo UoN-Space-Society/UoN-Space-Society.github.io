@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:analytics": "node --test tests/analytics*.test.mjs",
-    "analytics:report": "node tools/analytics-report.mjs"
+    "analytics:report": "node tools/analytics-report.mjs",
+    "build:preview": "npm run build && node tools/prepare-preview.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
