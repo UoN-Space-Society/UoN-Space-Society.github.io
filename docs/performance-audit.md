@@ -102,3 +102,32 @@ The populated build passed all 110 browser tests. Astro check reports zero error
 warnings or hints. Mobile and desktop screenshots were inspected after decoding
 every image. See `instagram-setup.md` for the new build-time CDN dependency and
 preview retention behaviour.
+
+## Final review before merging into dev
+
+Reviewed the remaining layout, header/footer, navigation and hero scripts,
+contact/about pages, project detail pages, font loading, analytics loading and
+production output. The prior directory, sponsor and Activities optimisations
+were left unchanged. Astro check reported no errors, warnings or hints; there
+were no outstanding diagnostic recommendations to apply.
+
+Found one additional issue in the previously untouched project detail template:
+its `51vw` image sizing hint continued to grow after the page reached its maximum
+width. The hint now uses `min(48vw, 766px)` above the mobile breakpoint. This
+conservatively covers the image column while respecting the layout cap; mobile
+keeps its existing `90vw` hint. Existing width candidates and quality are retained.
+
+A production-browser test at 2560×1440, DPR 1, failed against the old output:
+the HELIA image downloaded 78,888 bytes, exceeding a 75 KB budget. After the
+change the browser selected the 960px candidate at 67,844 bytes, a 14.0% reduction.
+The test also verifies that the selected candidate covers the rendered width.
+This is a single-image payload result on a wide screen, not an overall page-speed
+claim.
+
+Kept the remaining code as-is: there are no hydrated UI frameworks or embeds,
+navigation is a small native-details enhancement, analytics scripts are deferred,
+fonts are local WOFF2 with swap and a primary-font preload, and the homepage
+scroll handler already batches updates. Astro's [font guidance](https://docs.astro.build/en/guides/fonts/)
+provides a managed alternative, but replacing the existing local subset setup
+would add migration work without an established payload benefit. Prefetching
+would add requests rather than remove current page work, so it was not enabled.
