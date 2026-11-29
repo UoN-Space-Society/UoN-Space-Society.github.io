@@ -67,3 +67,38 @@ Values below are decoded same-origin resource bodies in decimal KB, rounded to o
 | `/sponsors.html`             | 266.0 | 266.0 | 266.0  |
 
 Re-run the regression checks with `npm run build && npx playwright test tests/browser/performance.spec.ts`. The tests scroll through images and sum unique selected response bodies, so cached duplicates are counted once. Thresholds leave room for minor asset changes while preventing the original oversized downloads from returning.
+
+## Activities follow-up after merging current dev
+
+The original audit above predates the Activities merge. The populated Activities
+page has now been tested separately with the existing nine-post snapshot. No
+paid Apify import or database change was needed for these measurements.
+
+The original JPEG previews totalled 2,660,664 bytes at every viewport. Astro now
+generates local WebP previews with responsive width candidates and square crops
+matching the existing card layout. The first post image is eager/high priority;
+subsequent previews remain lazy. No client JavaScript was added.
+
+| Viewport (DPR 1) | Before          | After         | Reduction |
+| ---------------- | --------------- | ------------- | --------- |
+| 390px            | 2,660,664 bytes | 151,900 bytes | 94.3%     |
+| 768px            | 2,660,664 bytes | 79,150 bytes  | 97.0%     |
+| 1440px           | 2,660,664 bytes | 79,150 bytes  | 97.0%     |
+
+These totals sum the nine selected image response bodies after scrolling to and
+decoding every preview. They exclude HTML, fonts and other resources. The images
+were loaded in fresh Chromium contexts with a 900px viewport height. The largest
+selected preview was 45,504 bytes at 390px and 21,096 bytes at 768/1440px. This is
+a payload comparison, not a real-user timing claim; high-density screens select
+larger variants.
+
+Red/green verification: a fixture test initially failed because the first image
+was lazy and responsive candidates were absent. It now verifies priority, width
+candidates, breakpoint hints and preserved referrer policy. All six fixture tests
+pass, including keyboard disclosure with JavaScript disabled. The browser suite
+also checks real generated previews when a snapshot exists: they must load from
+the website, use WebP and stay below 300 KB each, including mobile high-DPR output.
+The populated build passed all 110 browser tests. Astro check reports zero errors,
+warnings or hints. Mobile and desktop screenshots were inspected after decoding
+every image. See `instagram-setup.md` for the new build-time CDN dependency and
+preview retention behaviour.
