@@ -25,6 +25,8 @@ const feature = featured ? data.featured : undefined;
     <OptimizedImage
       src={data.image}
       alt={data.imageAlt}
+      widths={featured ? [320, 640, 960, 1200] : [300, 600, 900]}
+      sizes={featured ? '(max-width: 650px) 90vw, 45vw' : 'min(90vw, 300px)'}
     />
   </div>
   <div class={featured ? 'project-card-label' : 'project-photo-caption'}>
