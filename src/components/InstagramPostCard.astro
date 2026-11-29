@@ -1,11 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import { formatInstagramDate, type InstagramPost } from '../data/instagram';
 
 interface Props {
   post: InstagramPost;
+  priority?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, priority = false } = Astro.props;
 const date = formatInstagramDate(post.timestamp);
 const linkLabel = `View Instagram post from ${date} (opens in a new tab)`;
 const image =
@@ -35,13 +37,17 @@ const preview =
       rel="noopener noreferrer"
       aria-label={linkLabel}
     >
-      <img
+      <Image
         src={image}
         alt=""
-        width="480"
-        height="480"
-        loading="lazy"
-        decoding="async"
+        width={1080}
+        height={1080}
+        widths={[256, 384, 576, 768, 1080]}
+        sizes="(max-width: 420px) calc(91vw - 2px), (max-width: 700px) calc((91vw - 12px) / 2 - 2px), (max-width: 1199px) calc((91vw - 40px) / 3 - 2px), calc((91vw - 80px) / 5 - 2px)"
+        format="webp"
+        quality={80}
+        fit="cover"
+        priority={priority}
         referrerpolicy="no-referrer"
       />
     </a>
