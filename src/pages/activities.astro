@@ -38,9 +38,12 @@ const { posts, fetched_at } = await loadInstagramSnapshot();
         class="posts-grid"
         aria-label="Recent Instagram posts"
       >
-        {posts.map((post) => (
+        {posts.map((post, index) => (
           <li>
-            <InstagramPostCard post={post} />
+            <InstagramPostCard
+              post={post}
+              priority={index === 0}
+            />
           </li>
         ))}
       </ul>

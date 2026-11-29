@@ -38,7 +38,7 @@ const latest = makePost('latest', '2026-09-18T23:30:00Z', longCaption, true);
 const earlier = makePost('earlier', '2026-09-18T10:00:00Z', shortCaption);
 const noCaption = makePost('oldest', '2026-09-18T02:00:00Z', '');
 const additionalPosts = [17, 16, 15].map((day) =>
-  makePost(`post-${day}`, `2026-09-${day}T12:00:00Z`, shortCaption),
+  makePost(`post-${day}`, `2026-09-${day}T12:00:00Z`, shortCaption, day === 17),
 );
 const orderedPosts = [latest, earlier, noCaption, ...additionalPosts];
 let scratch;
@@ -239,3 +239,21 @@ test(
     }
   },
 );
+
+test('Activities offers responsive previews and prioritises only its first image', () => {
+  const images = populated('main article img');
+  assert.equal(images.length, 2);
+  assert.equal(images.first().attr('loading'), 'eager');
+  assert.equal(images.first().attr('fetchpriority'), 'high');
+  assert.equal(images.last().attr('loading'), 'lazy');
+  assert.notEqual(images.last().attr('fetchpriority'), 'high');
+  for (const image of images.toArray()) {
+    assert.match(
+      populated(image).attr('srcset') ?? '',
+      /256w.*384w.*576w.*768w.*1080w/,
+    );
+    assert.match(populated(image).attr('sizes') ?? '', /420px.*700px.*1199px/);
+    assert.equal(populated(image).attr('referrerpolicy'), 'no-referrer');
+  }
+  assert.equal(populated('main video, main iframe').length, 0);
+});

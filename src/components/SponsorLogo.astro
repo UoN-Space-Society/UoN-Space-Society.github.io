@@ -5,8 +5,9 @@ import OptimizedImage from './OptimizedImage.astro';
 interface Props {
   image: string;
   alt: string;
+  compact?: boolean;
 }
-const { image, alt } = Astro.props;
+const { image, alt, compact = false } = Astro.props;
 const rasters = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/sponsors/*.png',
   { eager: true },
@@ -26,7 +27,11 @@ if (!raster && !vector) throw new Error(`Unknown sponsor logo: ${image}`);
     src={raster}
     alt={alt}
     widths={[240, 480, 640]}
-    sizes="(max-width: 560px) 70vw, 25vw"
+    sizes={
+      compact
+        ? '(max-width: 650px) calc((91vw - 24px) / 2), (max-width: 900px) calc((91vw - 64px) / 3), calc((91vw - 160px) / 5)'
+        : '(max-width: 560px) 70vw, (max-width: 1000px) calc((91vw - 24px) / 2 - 64px), (max-width: 1600px) calc((91vw - 64px) / 3 - 64px), 400px'
+    }
   />
 ) : (
   <img

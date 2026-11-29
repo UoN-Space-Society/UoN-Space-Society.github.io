@@ -9,6 +9,19 @@ upserts retained metadata into the private Supabase table, and exports an ignore
 to render `/activities.html`. The desktop grid shows five posts per row, with
 fewer columns on smaller screens. Each card links to the original post.
 
+Astro downloads previews from HTTPS `*.fbcdn.net` and `*.cdninstagram.com`
+URLs during the build and generates square WebP variants at
+256/384/576/768/1080px. The `sizes` hints follow the grid breakpoints, allowing
+browsers to select a smaller file. Visitors load those previews from GitHub
+Pages instead of connecting to the Instagram CDN. The first post image is eager
+and high priority; later images remain lazy. Videos still use a static thumbnail.
+
+Builds with a populated feed now require working CDN preview URLs and network
+access. An expired or unavailable authorised source can fail Astro's image
+processing; check the build log, refresh the snapshot through the existing sync
+workflow, and rebuild. No new Apify run is needed when URLs are still valid.
+Unrecognised image hosts retain Astro's unoptimised passthrough behaviour.
+
 ## Hosted project and verification
 
 Project `nottingham-space-society` on Supabase Free (Ireland) has the
@@ -140,10 +153,14 @@ Do not commit the post archive to Git: ordinary file deletion does not remove
 historical commits. Backups, workflow artifacts and published snapshots also need
 retention decisions.
 
-This version stores no media binaries, so deleting rows does not need a Storage
-API call. If image caching is added later, use Supabase Storage, delete objects
-through its API, then finalize row deletion with retry handling. Deleting a row
-or `storage.objects` metadata alone does not delete stored file bytes.
+Supabase continues to store metadata only; deleting rows does not need a
+Storage API call. Generated previews live in `dist/_astro` and Astro's ignored
+build cache, not in Git or Supabase Storage. Each clean production build emits
+previews only for posts in its current snapshot. A successful deployment replaces
+the published site; failed deployments can leave earlier previews published.
+Build artifacts and local caches may still contain prior copies and need their
+own retention handling. If persistent Supabase Storage is introduced later,
+delete objects through its API rather than deleting `storage.objects` metadata.
 
 ## Free-tier operating limits
 
